@@ -14,7 +14,8 @@
     "lint:fix": "eslint . --fix",
     "typecheck:client": "vue-tsc --noEmit",
     "typecheck:server": "tsc --noEmit --project .nuxt/tsconfig.server.json",
-    "typecheck": "npm run typecheck:client && npm run typecheck:server"
+    "typecheck": "npm run typecheck:client && npm run typecheck:server",
+    "baseline-zip": "./scripts/baseline-zip.sh"
   },
   "dependencies": {
     "@fontsource/unifrakturmaguntia": "^5.2.8",

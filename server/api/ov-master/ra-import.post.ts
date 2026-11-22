@@ -351,7 +351,10 @@ export default defineEventHandler(async (event) => {
         value = excelSerialToDate(value);
       }
       if (field === 'additionalOfficers') {
-        mapped[field] = [...value];
+        mapped[field] = Array.isArray(value) ? [...value] : [];
+      } else if (field === 'vip' && value === null) {
+        // Some visits (e.g. consecrations) have no VIP allocated yet.
+        mapped[field] = '';
       } else {
         mapped[field] = value;
       }

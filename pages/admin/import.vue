@@ -306,6 +306,19 @@ async function readExcel(file: File, sheetName: string, cellStyles?: boolean) {
   const workbook = XLSX.read(arrayBuffer, { type: 'array', cellStyles });
   const sheet = workbook.Sheets[sheetName];
   if (!sheet) throw new Error(`Sheet "${sheetName}" not found`);
+
+  // RA officer/VIP imports use the first row as generated JSON keys.
+  // Stray cells in row 1 (e.g. B1/Y1) shift SheetJS __EMPTY keys,
+  // making the rank column appear numeric and corrupting the mapping.
+  // The RA matrix has its intended first-row anchor at H1.
+  if (ovType.value === 'ra' && sheetName === raOvSheetName.value && !cellStyles) {
+    for (const address of Object.keys(sheet)) {
+      if (/^[A-Z]+1$/.test(address) && address !== 'H1') {
+        delete sheet[address];
+      }
+    }
+  }
+
   return cellStyles
     ? sheetToEnrichedJson(sheet)
     : (XLSX.utils.sheet_to_json(sheet) as Record<string, unknown>[]);

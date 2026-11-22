@@ -20,6 +20,7 @@ export default withNuxt([
       'prefer-const': 'error',
       'dot-notation': 'error',
       'no-unsafe-optional-chaining': 'error',
+      '@typescript-eslint/no-dynamic-delete': 'off',
     },
   },
 ]);
