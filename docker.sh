@@ -55,40 +55,6 @@ if [[ $action != "up -d" && $action != "down" ]]; then
     exit 1;
 fi
 
-# -------------------------------------------------
-# Detect docker compose command
-# -------------------------------------------------
-if docker compose version >/dev/null 2>&1; then
-    COMPOSE_CMD="docker compose"
-elif command -v docker-compose >/dev/null 2>&1; then
-    COMPOSE_CMD="docker-compose"
-else
-    echo "ERROR: Neither 'docker compose' nor 'docker-compose' found"
-    exit 1
-fi
-
-echo "Using compose command: $COMPOSE_CMD"
-echo "Docker compose file: $file"
-
-export PORT=$port 
-export NAME=$name 
-export INSTANCE=$instance 
-export PROXYHOST=$proxy 
-export IMAGE=$image
-
-echo "Running docker compose"
-echo "Name: $name"
-echo "Image: $image-latest"
-echo "Port: $port"
-echo "Instance: $instance"
-echo "Proxy: $proxy"
-
-if [[ $update ]]; then
-    echo "Update Mode"
-    $COMPOSE_CMD -p $name -f $file down --remove-orphans
-    $COMPOSE_CMD -p $name -f $file pull
-fi
-
 if [[ $install ]]; then
     echo "Installing docker dependencies..."
     sudo apt-get update
@@ -108,7 +74,38 @@ if [[ $install ]]; then
     docker compose version || true
 fi
 
+# Detect Compose after installation, if requested.
+if docker compose version >/dev/null 2>&1; then
+    COMPOSE_CMD="docker compose"
+elif command -v docker-compose >/dev/null 2>&1; then
+    COMPOSE_CMD="docker-compose"
+else
+    echo "ERROR: Neither 'docker compose' nor 'docker-compose' found"
+    exit 1
+fi
+
+echo "Using compose command: $COMPOSE_CMD"
+echo "Docker compose file: $file"
+
+export PORT=$port
+export NAME=$name
+export INSTANCE=$instance
+export PROXYHOST=$proxy
+export IMAGE=$image
+
+echo "Running docker compose"
+echo "Name: $name"
+echo "Image: $image-latest"
+echo "Port: $port"
+echo "Instance: $instance"
+echo "Proxy: $proxy"
+
+if [[ $update ]]; then
+    echo "Update Mode"
+    $COMPOSE_CMD -p "$name" -f "$file" pull
+fi
+
 # -------------------------------------------------
 # Run compose
 # -------------------------------------------------
-$COMPOSE_CMD -p $name -f $file $action
+$COMPOSE_CMD -p "$name" -f "$file" $action
